@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fresh Market MD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #27ae60;
+            --accent: #f1c40f;
+            --dark: #2c3e50;
+            --light: #f8f9fa;
+            --shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        body { 
+            font-family: 'Montserrat', sans-serif; 
+            margin: 0; 
+            background-color: #f0f2f5; 
+            color: var(--dark);
+            padding-bottom: 160px; /* Место для корзины */
+        }
+
+        /* Шапка с градиентом */
+        header { 
+            background: linear-gradient(135deg, #2ecc71, #27ae60); 
+            color: white; 
+            padding: 20px 15px 30px 15px; 
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        h1 { margin: 0; font-size: 22px; font-weight: 700; }
+        .subtitle { font-size: 13px; opacity: 0.9; margin-top: 5px; display: block;}
+
+        /* Поиск и фильтры */
+        .controls-area {
+            margin-top: -20px;
+            padding: 0 15px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            font-size: 16px;
+            outline: none;
+            box-sizing: border-box; /* Важно для отступов */
+        }
+
+        .categories {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 15px 5px;
+            scrollbar-width: none; /* Скрыть скроллбар */
+        }
+        
+        .cat-btn {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .cat-btn.active {
+            background: var(--dark);
+            color: white;
+            border-color: var(--dark);
+        }
+
+        /* Сетка товаров */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Две колонки */
+            gap: 12px;
+            padding: 15px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 10px;
+            flex-grow: 1;
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .price {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 15px;
+            margin: 5px 0;
+            display: block;
+        }
+
+        /* Управление весом */
+        .weight-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 8px;
+            padding: 2px;
+        }
+
+        .btn-qty {
+            width: 30px;
+            height: 30px;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            color: var(--primary);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+
+        .current-weight {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Нижняя панель */
+        .bottom-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            box-sizing: border-box;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            z-index: 200;
+        }
+
+        .address-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .total-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .order-btn {
+            width: 100%;
+            background: #25D366; /* Цвет WhatsApp */
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🇲🇩 Fresh Market</h1>
+    <span class="subtitle">Свежие продукты с доставкой</span>
+</header>
+
+<div class="controls-area">
+    <input type="text" class="search-box" placeholder="🔍 Найти продукт..." oninput="filterProducts(this.value)">
+    
+    <div class="categories">
+        <button class="cat-btn active" onclick="filterCat('all', this)">Все</button>
+        <button class="cat-btn" onclick="filterCat('fruit', this)">Фрукты</button>
+        <button class="cat-btn" onclick="filterCat('veg', this)">Овощи</button>
+        <button class="cat-btn" onclick="filterCat('green', this)">Зелень</button>
+    </div>
+</div>
+
+<div class="grid" id="product-grid">
+    </div>
+
+<div class="bottom-panel">
+    <input type="text" id="address" class="address-input" placeholder="📍 Адрес доставки (Улица, Дом)">
+    
+    <div class="total-info">
